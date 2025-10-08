@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Overlay Aguachica Online</title>
+
+  <!-- Fuente moderna -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&family=Open+Sans:wght@600&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Poppins', 'Open Sans', sans-serif;
+    }
+
+    #overlay {
+      position: fixed;
+      bottom: 3%;
+      right: 3%;
+      color: #FFD700;
+      font-size: 1.6em;
+      text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      transform: translateX(100%);
+      animation: slideIn 1s ease forwards;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(100%);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes fadeOut {
+      from {
+        opacity: 1;
+      }
+      to {
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="overlay">Cargando programación...</div>
+
+  <script>
+    const schedule = [
+      { days: [1,2,3,4,5], start: "05:00", end: "06:00", program: "Momento con Dios" },
+      { days: [1,2,3,4,5], start: "06:00", end: "06:20", program: "Reflexión con Dios" },
+      { days: [1,2,3,4,5], start: "06:20", end: "08:00", program: "Magazin Voces de mi Tierra" },
+      { days: [1,2,3,4,5], start: "08:00", end: "10:00", program: "Mañana de Vallenato" },
+      { days: [1,2,3,4,5], start: "10:00", end: "12:00", program: "Oye Bonita" },
+      { days: [1,2,3,4,5], start: "12:00", end: "12:30", program: "Notisur" },
+      { days: [1,2,3,4,5], start: "12:30", end: "14:00", program: "La Corona TV" },
+      { days: [1,2,3,4,5], start: "14:00", end: "16:00", program: "Oye Bonita (Repetición)" },
+      { days: [1,2,3,4,5], start: "16:00", end: "17:00", program: "DW Documentales" },
+      { days: [1,2,3,4,5], start: "17:00", end: "18:00", program: "Caso Cerrado" },
+      { days: [1,2,3,4,5], start: "18:00", end: "19:00", program: "Vallenateando con Junior" },
+      { days: [1,2,3,4,5], start: "19:00", end: "20:00", program: "CNC Noticias" },
+      { days: [1,2,3,4,5], start: "20:00", end: "00:00", program: "12 Corazones" },
+      { days: [1,2,3,4,5], start: "00:00", end: "02:00", program: "DW Documentales" },
+      { days: [1,2,3,4,5], start: "02:00", end: "04:00", program: "12 Corazones (Repetición)" },
+      { days: [1,2,3,4,5], start: "04:00", end: "05:00", program: "Momento con Dios" },
+      { days: [0,6], start: "08:00", end: "12:00", program: "Franja Kids" },
+      { days: [0,6], start: "12:00", end: "14:00", program: "Tarde Familiar de Papá" },
+      { days: [0,6], start: "14:00", end: "16:00", program: "Tarde de Acción" },
+      { days: [0,6], start: "16:00", end: "18:00", program: "Caso Cerrado" },
+      { days: [0,6], start: "18:00", end: "20:00", program: "Noche de Familia" },
+      { days: [0,6], start: "20:00", end: "22:00", program: "Noche Premier" }
+    ];
+
+    async function getServerTime() {
+      try {
+        const res = await fetch("https://worldtimeapi.org/api/ip");
+        const data = await res.json();
+        return new Date(data.datetime);
+      } catch (error) {
+        return new Date();
+      }
+    }
+
+    async function updateProgram() {
+      const now = await getServerTime();
+      const day = now.getDay();
+      const currentTime = now.toTimeString().slice(0,5);
+
+      let currentProgram = "Transmisión en espera";
+
+      for (const item of schedule) {
+        if (item.days.includes(day)) {
+          if (currentTime >= item.start && currentTime < item.end) {
+            currentProgram = `Estás viendo: ${item.program}`;
+            break;
+          }
+        }
+      }
+
+      const overlay = document.getElementById("overlay");
+      overlay.style.animation = "fadeOut 1s forwards";
+      setTimeout(() => {
+        overlay.textContent = currentProgram;
+        overlay.style.animation = "slideIn 1s ease forwards";
+      }, 1000);
+    }
+
+    updateProgram();
+    setInterval(updateProgram, 60000);
+  </script>
+</body>
+</html>
